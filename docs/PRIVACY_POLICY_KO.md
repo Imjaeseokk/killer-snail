@@ -1,8 +1,8 @@
 # Immortal Snail 개인정보처리방침
 
-시행일: `[YYYY-MM-DD]`
+시행일: `2026-10-21`
 
-`[개발자/사업자명]`(이하 “운영자”)은 Immortal Snail 앱 이용자의 개인정보와 위치정보를
+`Jaeseokk`(이하 “운영자”)은 Immortal Snail 앱 이용자의 개인정보와 위치정보를
 중요하게 생각합니다. 이 방침은 앱이 어떤 정보를 접근·처리·공유하는지 설명합니다.
 
 ## 1. 앱이 처리하는 정보
@@ -57,7 +57,7 @@ Messaging Platform(UMP)을 사용합니다. Google Mobile Ads SDK는 광고 제�
 
 Google 또는 OpenStreetMap이 처리하는 정보의 보관과 삭제에는 각 제공자의 정책이 적용됩니다.
 Android 광고 ID는 기기 설정에서 재설정하거나 삭제할 수 있습니다. 개인정보 관련 질문은
-`[개인정보 문의 이메일]`로 보낼 수 있습니다.
+kakaokokoa9971@gmail.com 으로 보낼 수 있습니다.
 
 ## 5. 아동의 개인정보
 
@@ -84,7 +84,7 @@ Android 광고 ID는 기기 설정에서 재설정하거나 삭제할 수 있습
 
 ## 9. 문의
 
-- 운영자: `[개발자/사업자명]`
-- 이메일: `[개인정보 문의 이메일]`
-- 웹사이트: `[HTTPS 웹사이트 URL]`
+- 운영자: `Jaeseokk`
+- 이메일: `kakaokokoa9971@gmail.com`
+- 웹사이트: https://imjaeseokk.github.io/killer-snail/
 

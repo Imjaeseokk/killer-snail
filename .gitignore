@@ -56,9 +56,15 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Local Play release binaries. Keep the accompanying markdown/checksum files.
+# Local Play release packages and submission materials.
 /release/play/*.aab
 /release/play/*.apks
+
+# Keep Play submission materials and local release assets out of the public source repo.
+/release/
+
+# Local app preview may contain device/test-state details.
+/immortal_snail_preview.png
 
 # Widget Preview related
 .widget_preview/

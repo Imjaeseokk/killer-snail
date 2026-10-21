@@ -67,7 +67,9 @@
 
 1. AdMob 앱 상태가 `Ready`인지 확인한다.
 2. `Privacy & messaging`에서 GDPR 등 필요한 메시지를 게시한다.
-3. 개발자 웹사이트 루트에 `app-ads.txt`를 게시한다.
+3. `app-ads.txt`를 개발자 웹사이트 도메인의 루트에 게시한다. 현재 프로젝트 GitHub Pages는
+   하위 경로(`/killer-snail/`)에 있으므로 이 저장소에 포함한 파일만으로는 루트 경로 인증이
+   되지 않을 수 있다. 기존 개인 사이트는 변경하지 않기로 했으므로 AdMob 인증은 보류 상태다.
 4. Play 스토어 등록정보의 개발자 웹사이트에 같은 도메인을 입력한다.
 5. AdMob에서 app-ads.txt가 `Verified`인지 확인한다.
 
@@ -82,14 +84,14 @@
    연속 14일 참여하는 비공개 테스트를 완료하고 프로덕션 액세스를 신청한다.
 4. 다음 업로드부터 `pubspec.yaml`의 `+versionCode`를 반드시 증가시킨다.
 
-## 7. 아직 사용자 결정이 필요한 값
+## 7. 아직 Play Console에서 완료할 항목
 
-- 공개 운영자 또는 사업자명
-- 지원 이메일
-- 개인정보처리방침 URL
-- 개발자 웹사이트 도메인
+- 개인정보처리방침 앱 내부 링크가 포함된 새 빌드
+- 확정한 지원 이메일, 웹사이트, 개인정보처리방침 URL 저장
 - 배포 국가와 대상 연령
 - 무료 앱 확정 및 최종 카테고리
+- 앱 콘텐츠 선언 11개 항목 저장 및 검토 상태 확인
 
-누락값만 모은 체크리스트는 `release/play/CONTACT_VALUES_REQUIRED.md`에 있다. 공개용 HTML은
-`release/play/privacy-policy/index.html`이며, 대괄호 값을 모두 치환한 뒤 HTTPS로 게시한다.
+확정한 연락처와 URL은 `docs/PLAY_CONSOLE_DECLARATIONS.md`에 있다. GitHub Pages에 공개할
+개인정보처리방침은 `site/privacy/index.html`이다. Play 전달물의 HTML 복사본은 로컬 전용
+`release/play/privacy-policy/index.html`에 보관한다.

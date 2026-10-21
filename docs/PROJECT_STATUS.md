@@ -9,9 +9,9 @@ Android 패키지: `com.immortalsnail.immortal_snail`
 Android 앱 코드는 Play 내부 테스트에 올릴 수 있는 출시 후보 상태다. 서명된 Android App
 Bundle(AAB)을 생성하고 정적 분석, 자동 테스트, Bundle 검증, 서명과 16 KB 정렬을 확인했다.
 
-다만 프로덕션 공개에 필요한 개인정보처리방침 URL, 지원 이메일·운영자 정보, AdMob 콘솔
-메시지, app-ads.txt 웹 게시, 최신 실기기 스크린샷과 Play Console 설문은 계정 소유자의
-정보와 콘솔 작업이 필요하므로 아직 완료로 표시하지 않는다.
+운영자명·지원 이메일을 반영한 개인정보처리방침과 프로젝트 소개 페이지는 로컬에 준비했다.
+아직 GitHub 공개/Pages 배포, 앱 내부 정책 접근, AdMob app-ads.txt 도메인 루트 인증, 최신
+실기기 스크린샷, Play Console 설문 저장 및 내부 테스트는 완료되지 않았다.
 
 ## 구현 완료
 

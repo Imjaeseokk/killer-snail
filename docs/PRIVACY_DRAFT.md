@@ -1,12 +1,13 @@
 # Immortal Snail 개인정보처리방침 작업 메모
 
-정식 원고는 `docs/PRIVACY_POLICY_KO.md`, 게시용 HTML은
-`release/play/privacy-policy/index.html`로 분리했다. 실제 운영자명, 지원 이메일, 시행일을 채우기
-전에는 출시용으로 사용하지 않는다.
+정식 원고는 `docs/PRIVACY_POLICY_KO.md`, GitHub Pages 게시용 HTML은
+`site/privacy/index.html`이다. 운영자명·지원 이메일·시행일을 반영했으나, 공개 사이트 배포와
+앱 내부 정책 링크 검증은 아직 남아 있다.
 
-- 운영자: [확정 필요]
-- 개인정보 문의 이메일: [확정 필요]
-- 시행일: [게시 시 확정]
+- 운영자: Jaeseokk (GitHub 표시명)
+- 지원 및 개인정보 문의 이메일: kakaokokoa9971@gmail.com
+- 시행일: 2026-10-21
+- 정책 URL: https://imjaeseokk.github.io/killer-snail/privacy/
 
 현재 버전은 앱 사용 중 위치 권한을 요청해 기기의 현재 위치를 얻습니다.
 대략적인 위치로도 사용할 수 있으나 정확도가 낮을 수 있습니다.
@@ -29,5 +30,5 @@ Google Mobile Ads SDK는 광고 제공, 측정 및 부정 사용 방지를 위�
 동의 선택지를 표시할 수 있습니다. 필요한 경우 앱의 `PRIVACY OPTIONS`에서 선택을 다시 열 수
 있습니다. 앱은 UMP가 광고 요청 가능 상태임을 확인한 뒤 광고 SDK를 초기화합니다.
 
-공개 게시 전: 운영자/연락처 명시, 실제 최종 바이너리·SDK 감사,
-앱 안 처리방침과 공개 URL 내용 일치, Play Data safety 답변 일치 확인.
+공개/출시 전: 실제 최종 바이너리·SDK 감사, 앱 안 처리방침과 공개 URL 내용 일치,
+Play Data safety 답변 일치, 공개 페이지가 로그인 없이 접속되는지 확인.
