@@ -1,0 +1,61 @@
+# Changelog
+
+이 프로젝트의 사용자 영향 변경 사항을 기록한다. 형식은 Keep a Changelog 관례를 따르고,
+앱 버전은 Semantic Versioning과 Android `versionCode`를 함께 사용한다.
+
+## [Unreleased]
+
+### Planned
+
+- 거리 임계값 기반 Local Notification
+- Game Over 및 Start Again 화면
+- iOS 프로덕션 AdMob ID와 App Store 릴리스 검증
+
+## [1.0.0+4] - 2026-10-21
+
+### Added
+
+- Android Play Console 업로드용 서명 AAB 및 upload certificate
+- Google UMP 동의 갱신, 필요한 동의창 표시, 광고 요청 가능 여부 확인
+- 필요한 지역에서 Privacy options를 다시 여는 앱 내 버튼
+- 512×512 Play 스토어 아이콘과 1024×500 피처 그래픽
+- 분홍색·눈 없는 달팽이 이미지와 부드러운 이동 애니메이션
+- Freeze 상태의 애니메이션 정지, 빙결 색상, 눈 결정, 초 단위 카운트다운
+
+### Changed
+
+- `geolocator`를 14.1.2로 업데이트
+- 광고 SDK 초기화를 UMP 확인 이후로 이동
+- Android 릴리스에 인터넷 권한을 명시
+- Freeze 활성 중 버튼을 `EXTEND FREEZE`로 표시
+
+### Verified
+
+- `flutter analyze` 오류 없음
+- 자동 테스트 34개 통과
+- release AAB bundletool 1.18.3 검증 통과
+- AAB JAR 서명 및 생성 APK의 v2/v3 서명 검증 통과
+- 생성 APK의 16 KB ZIP alignment 및 네이티브 ELF alignment 검증 통과
+
+## [1.0.0+3] - 2026-09-23
+
+### Added
+
+- `candidate-v2-1-front` Android/iOS 런처 아이콘
+- 보상형 광고 기반 Freeze, Knockback, Teleport
+- 지도 화면, 달팽이와 사용자 마커, 자동 카메라 범위
+
+### Changed
+
+- 방어 기능의 시간 제한 제거
+- Knockback을 현재 거리의 5~10%로 조정
+- Teleport를 현재 거리의 50~150% 범위로 조정
+
+## [1.0.0+1] - 2026-09-20
+
+### Added
+
+- 위치 권한과 현재 GPS 획득
+- 달팽이 최초 생성, 경과 시간 이동, 거리와 ETA
+- 로컬 저장과 앱 재실행 복원
+- 핵심 시뮬레이션 및 영속성 테스트

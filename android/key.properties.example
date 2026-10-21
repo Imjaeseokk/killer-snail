@@ -1,0 +1,4 @@
+storeFile=C:/private/immortal-snail-upload.jks
+storePassword=REPLACE_LOCALLY
+keyAlias=upload
+keyPassword=REPLACE_LOCALLY
