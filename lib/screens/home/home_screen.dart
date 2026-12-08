@@ -17,17 +17,21 @@ import '../../widgets/defense_button.dart';
 import '../../widgets/location_panel.dart';
 import '../../widgets/pursuit_panel.dart';
 import '../../widgets/snail_status.dart';
+import '../../widgets/rewarded_defense_confirmation.dart';
 import '../map/map_screen.dart';
+import '../privacy/privacy_policy_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     this.locationService,
     this.repository,
+    this.adService,
     this.enableSnailAnimation = true,
     super.key,
   });
   final LocationService? locationService;
   final SnailRepository? repository;
+  final AdService? adService;
   final bool enableSnailAnimation;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -49,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     game = GameController(
       widget.repository ?? SnailRepository(FileStorageService()),
     );
-    ads = AdService();
+    ads = widget.adService ?? AdService();
     unawaited(_initializeAds());
     controller = LocationController(
       widget.locationService ?? DeviceLocationService(),
@@ -84,7 +88,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _showPrivacyOptions() async {
     final shown = await ads.showPrivacyOptions();
     if (!mounted) return;
-    setState(() => _privacyOptionsRequired = ads.privacyOptionsRequired);
+    setState(() {
+      _privacyOptionsRequired = ads.privacyOptionsRequired;
+      _adsReady = ads.ready;
+    });
+    if (_adsReady) {
+      unawaited(ads.preload(AdConfig.freezeRewardedUnitId));
+      unawaited(ads.preload(AdConfig.knockbackRewardedUnitId));
+      unawaited(ads.preload(AdConfig.teleportRewardedUnitId));
+    }
     if (!shown) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Privacy options are unavailable.')),
@@ -110,10 +122,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     required String adUnitId,
     required Future<void> Function() action,
     required String label,
+    required String disclosure,
   }) async {
     if (_adInProgress) return;
     setState(() => _adInProgress = true);
     try {
+      final accepted = await confirmRewardedDefense(
+        context,
+        label: label,
+        disclosure: disclosure,
+      );
+      if (!accepted || !mounted) return;
       final earned = await ads.showRewarded(adUnitId);
       if (!mounted) return;
       if (!earned) {
@@ -236,6 +255,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   adUnitId: AdConfig.freezeRewardedUnitId,
                                   action: game.freeze,
                                   label: AppCopy.freeze,
+                                  disclosure: AppCopy.freezeAdDisclosure,
                                 ),
                         ),
                       ),
@@ -254,6 +274,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   adUnitId: AdConfig.knockbackRewardedUnitId,
                                   action: game.knockback,
                                   label: AppCopy.knockback,
+                                  disclosure: AppCopy.knockbackAdDisclosure,
                                 ),
                         ),
                       ),
@@ -275,6 +296,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             adUnitId: AdConfig.teleportRewardedUnitId,
                             action: game.teleport,
                             label: AppCopy.teleport,
+                            disclosure: AppCopy.teleportAdDisclosure,
                           ),
                   ),
                 ),
@@ -292,6 +314,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: const Text('PRIVACY OPTIONS'),
                   ),
                 ],
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => const PrivacyPolicyScreen(),
+                    ),
+                  ),
+                  child: const Text('PRIVACY POLICY'),
+                ),
               ],
             ),
           ),

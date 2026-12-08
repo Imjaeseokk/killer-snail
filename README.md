@@ -6,9 +6,10 @@ Privacy policy: https://imjaeseokk.github.io/killer-snail/privacy/
 현실 세계 어딘가의 불멸 달팽이가 사용자를 계속 추적하는 Flutter 모바일 앱이다.
 백그라운드 위치 추적 없이 저장 시각과 속도로 오프라인 이동을 복원한다.
 
-현재 Android 버전은 `1.0.0+4`이며 Play Console에 업로드할 수 있는 서명된 AAB를 생성했다.
-앱 내부 구현은 출시 후보 수준이지만 개인정보처리방침 URL, 실제 화면 캡처, AdMob 콘솔의
-Privacy & messaging 설정과 Play Console 선언은 계정 소유자가 완료해야 한다.
+현재 Android 소스 버전은 `1.0.0+5`이다. 전체 개인정보처리방침을 앱에서 영어·한국어로
+오프라인 열람할 수 있으며, 보상형 광고 전에 보상·취소·무작위 결과를 안내한다.
+현재 빌드와 서명·기기·계정 검증 상태는 [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)를 따른다.
+[Google Play 등록 자료](docs/play/README.md)는 저장소의 `docs/play`에 포함한다.
 
 ## 구현된 기능
 

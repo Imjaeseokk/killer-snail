@@ -1,98 +1,70 @@
-# Immortal Snail 프로젝트 상태
+# Immortal Snail 출시 준비 상태
 
-기준일: 2026-10-21  
-현재 버전: `1.0.0+4`  
-Android 패키지: `com.immortalsnail.immortal_snail`
+코드 보완일: 2026-12-05. 최종 정리일: 2026-12-08.
+Android 소스: `1.0.0+5`. 패키지: `com.immortalsnail.immortal_snail`.
 
-## 현재 결론
+## 결론
 
-Android 앱 코드는 Play 내부 테스트에 올릴 수 있는 출시 후보 상태다. 서명된 Android App
-Bundle(AAB)을 생성하고 정적 분석, 자동 테스트, Bundle 검증, 서명과 16 KB 정렬을 확인했다.
+앱 내 정책·광고 고지와 제출 자료를 보완했고 설치용 Debug APK를 생성했다.
+Google Play 프로덕션 출시 완료 상태는 아니다. 원래 업로드 키가 없어서 release AAB는
+서명 단계에서 중단된다. Play·AdMob 계정 설정과 실제 기기 검증도 남아 있다.
 
-운영자명·지원 이메일을 반영한 개인정보처리방침과 프로젝트 소개 페이지는 로컬에 준비했다.
-아직 GitHub 공개/Pages 배포, 앱 내부 정책 접근, AdMob app-ads.txt 도메인 루트 인증, 최신
-실기기 스크린샷, Play Console 설문 저장 및 내부 테스트는 완료되지 않았다.
+## 이번 보완
 
-## 구현 완료
+- 홈의 `PRIVACY POLICY`에서 영어·한국어 전체 방침을 오프라인으로 열람
+- 광고 표시 전 `WATCH AD`·`CANCEL` 선택과 보상·무작위 결과·취소 조건 안내
+- 동의 변경 후 기존 광고·이전 요청 결과를 폐기하고 요청 가능 여부 재확인
+- 지도 타일로 표시 지역이 전달되는 동작과 데이터 삭제 범위를 방침·Data safety에 반영
+- Android minSdk 24 명시 및 AGP의 AAB 서명 경로에서도 설정 누락 오류를 명확히 표시
+- `docs/play`에 한국어·영어 스토어 문구와 아이콘·피처 그래픽 포함
 
-- 전경 위치 권한과 단일 현재 위치 획득
-- 위치 거부, 영구 거부, GPS 비활성, 시간 초과, 설정 이동 처리
-- 최초 위치에서 3,000~6,000 km 떨어진 달팽이 생성
-- Haversine 기반 거리와 지구 표면 이동
-- 저장 시각 기반 오프라인 이동 복원
-- 파일 기반 원자적 로컬 저장과 손상·저장 실패 보호
-- 거리, ETA, 부재 시간과 이동량 표시
-- OpenStreetMap 지도와 사용자·달팽이 마커
-- 보상형 광고 완료 후 Freeze 10분, Knockback 5~10%, Teleport 50~150%
-- Android 프로덕션 AdMob App ID와 광고 단위, 디버그 테스트 광고 분리
-- UMP 동의 확인 후 광고 SDK 초기화와 Privacy options 진입점
-- 분홍색·눈 없는 달팽이, 이동 애니메이션, Freeze 시 정지·빙결·카운트다운
-- Android/iOS 런처 아이콘과 Android adaptive icon
-- foreground 위치만 사용하고 background location 권한은 사용하지 않음
-
-## 자동 검증 결과
+## 검증 결과
 
 | 항목 | 결과 |
 |---|---|
-| `flutter analyze` | 문제 없음 |
-| `flutter test` | 34개 통과 |
-| release AAB 빌드 | 성공 |
-| bundletool 1.18.3 validate | 통과 |
-| AAB 서명 | JAR 서명 확인 |
-| 생성 universal APK | v2/v3 서명 확인 |
-| 16 KB ZIP alignment | 통과 |
-| 네이티브 ELF LOAD alignment | 모두 0x4000 이상 |
-| target/min SDK | 36 / 24 |
-| AAB ABI | arm64-v8a, armeabi-v7a, x86_64 |
+| 도구 | Flutter 3.47.3, Dart 3.13.3, JDK 21, Android API 36와 NDK 28.2 |
+| 의존성 잠금 | `flutter pub get --enforce-lockfile` 성공 |
+| 정적 분석 | 문제 없음 |
+| 회귀 테스트 | 39개 통과, 기존 34개와 새 정책·광고·동의 테스트 5개 |
+| 시각 확인 | 합성 상태의 Flutter 위젯 캡처 3장 생성·검토. Android 실기기 화면 캡처와 구분 |
+| 설치용 APK | Debug 빌드 성공, Android Debug 인증서 서명 검증 |
+| APK 정보 | versionCode 5, versionName 1.0.0, minSdk 24, targetSdk 36 |
+| Android 광고 의존성 | Google Mobile Ads 25.4.0, UMP 4.0.0 |
+| Release AAB | `:app:signReleaseBundle`에서 원래 `android/key.properties` 부재로 중단 |
+| 실기기·광고 운영 | 미검증 |
 
-실제 Android 기기가 현재 연결되어 있지 않아 release 빌드의 GPS, UMP 동의창, 실제 보상형
-광고와 지도 타일은 이번 검증에서 실행하지 못했다. Play 내부 테스트와 사전 출시 보고서에서
-반드시 확인한다.
+39개 회귀 테스트와 빌드 로그는 2026-12-05의 실행 결과다. 이전 build4의 AAB·서명·16 KB
+검증 기록을 새 build5의 검증 결과로 사용하지 않는다. SDK 설치 부족은 해결했다.
 
-## Play 전달물
+API 36 에뮬레이터는 KVM 장치에 접근할 수 없었고 소프트웨어 부팅에서도 Android package
+서비스가 준비되지 않아 앱 설치를 완료하지 못했다. 해당 검토용 에뮬레이터는 종료했다.
+위젯 렌더 이미지는 합성 GPS와 가짜 광고 서비스를 사용하므로 스토어용 실기기 스크린샷으로
+제출하지 않는다.
 
-서명된 AAB와 스토어 그래픽은 로컬 `release/play` 폴더와 별도 전달 ZIP에 보관한다. 모바일
-앱 패키지와 signing 자료는 공개 소스 저장소에 포함하지 않는다.
+병합 APK에는 광고 ID·AdServices 권한과 라이브러리의 `FOREGROUND_SERVICE` 권한,
+Geolocator의 location 유형 서비스 선언이 포함된다. 앱은 단일 위치 요청을 사용하며
+foreground notification 설정이나 위치 스트림을 실행하지 않는다. Manifest에 서비스가
+없다고 선언하지 않고, 최종 release Manifest와 Console의 서비스 질문을 함께 확인한다.
 
-- `release/play/ImmortalSnail-1.0.0-build4.aab`
-- `release/play/store-icon-512.png`
-- `release/play/feature-graphic-1024x500.png`
-- `release/play/upload_certificate.pem`
-- `release/play/app-ads.txt`
-- `release/play/store-listing-ko.md`
-- `release/play/store-listing-en.md`
-- `release/play/privacy-policy/index.html`
-- `release/play/CONTACT_VALUES_REQUIRED.md`
-- `release/play/README_UPLOAD.md`
+## 파일과 업로드 위치
 
-Play Console 입력 자료:
+- 저장소 등록 자료: `docs/play/README.md`
+- 정책 사이트 소스: `site/privacy/index.html`
+- 앱 정책 본문: `assets/legal/privacy_policy_en.txt`, `privacy_policy_ko.txt`
+- 로컬 설치용 APK: `build/app/outputs/flutter-apk/app-debug.apk`
+- 빌드·검증 증빙과 자료 묶음: 이 작업의 `output` 폴더
+- 도메인 루트 app-ads.txt 변경안: [웹사이트 PR 4](https://github.com/Imjaeseokk/Imjaeseokk.github.io/pull/4)
 
-- `docs/PLAY_CONSOLE_DECLARATIONS.md`: 전체 항목별 제출 답변
-- `docs/DATA_SAFETY_DECLARATION.md`: 데이터 유형·목적별 Data safety 답변
-- `docs/CONTENT_RATING_ANSWERS.md`: IARC 콘텐츠 등급 설문
-- `docs/PRIVACY_POLICY_KO.md`: 공개용 개인정보처리방침 원고
+변경은 별도 브랜치와 검토용 PR로 전달한다. PR 업로드는 기본 브랜치 병합·사이트 배포나
+Play Console 업로드가 아니다. 공개 URL이 최신 정책으로 바뀌었는지는 배포 후 확인한다.
 
-업로드 키와 암호는 저장소 밖의 안전한 로컬 경로에 보관한다. keystore와 credentials 파일은
-함께 암호화 백업하고, 저장소나 공개 파일 공유에 올리지 않는다.
+## 남은 작업
 
-## 외부 완료 필요 항목
+1. 원래 업로드 키와 인증서, Play의 현재 최고 versionCode를 확인한다. 새 키를 임의 대체하지 않는다.
+2. 원래 키로 release AAB를 빌드하고 bundletool·인증서·생성 APK 정렬·16 KB 기기 호환을 검증한다.
+3. 내부 테스트와 실제 기기에서 GPS·지도·UMP·보상·저장 복원을 확인하고 실제 화면을 캡처한다.
+4. PR 검토·병합 후 공개 정책과 도메인 루트 app-ads.txt 응답, AdMob 실제 크롤러 검증을 확인한다.
+5. Play 신원·기기 인증, 국가·가격·연령·IARC·광고·Data safety를 운영자가 저장한다.
+6. 해당 신규 개인 계정은 최소 12명 연속 14일 비공개 테스트와 프로덕션 권한 신청을 완료한다.
 
-1. 실제 운영자명, 지원 이메일, 시행일을 넣은 개인정보처리방침을 공개 HTTPS URL에 게시한다.
-2. 앱 안 Privacy policy 링크를 해당 URL에 연결한다.
-3. AdMob `Privacy & messaging`에서 필요한 메시지를 작성·게시한다.
-4. 개발자 웹사이트 루트에 제공된 `app-ads.txt`를 게시하고 AdMob에서 검증한다.
-5. 최신 release 빌드의 실제 화면 스크린샷을 최소 2장 캡처한다.
-6. Play Console의 광고, 대상 연령, 콘텐츠 등급, Data safety 설문을 실제 운영 기준으로 답한다.
-7. 내부 테스트 후 필요 시 12명/14일 비공개 테스트를 진행한다.
-
-## 문서 운영 방식
-
-- `README.md`: 신규 개발자가 프로젝트를 시작할 때 보는 개요와 실행법
-- `CHANGELOG.md`: 이미 들어간 버전별 사용자 영향 변경 사항
-- `ROADMAP.md`: 앞으로 할 일과 단계별 완료 여부
-- `docs/PROJECT_STATUS.md`: 현재 출시 가능 상태, 검증 결과, 차단 요소의 단일 스냅샷
-- `docs/PLAY_CONSOLE_UPLOAD.md`: 반복 가능한 배포 절차
-- `docs/PLAY_CONSOLE_DECLARATIONS.md`: Play Console 제출 선택값의 기준 문서
-
-일반 개발팀에서는 이 조합을 많이 사용한다. 단순 `PROGRESS.md` 하나만 계속 늘리는 것보다
-완료 이력, 현재 상태, 미래 계획을 분리하면 문서가 오래되어도 의미가 섞이지 않는다.
+후속 제품 기능인 Local Notification, 별도 Game Over·재시작 화면과 iOS 출시 검증은 포함하지 않았다.

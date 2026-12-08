@@ -1,34 +1,12 @@
-# Immortal Snail 개인정보처리방침 작업 메모
+# 개인정보처리방침 관리
 
-정식 원고는 `docs/PRIVACY_POLICY_KO.md`, GitHub Pages 게시용 HTML은
-`site/privacy/index.html`이다. 운영자명·지원 이메일·시행일을 반영했으나, 공개 사이트 배포와
-앱 내부 정책 링크 검증은 아직 남아 있다.
+현재 원고는 [한국어](PRIVACY_POLICY_KO.md)와 [영어](PRIVACY_POLICY_EN.md)에 있다.
+앱에 포함되는 본문은 `assets/legal/privacy_policy_ko.txt`와 `privacy_policy_en.txt`이며,
+사이트 소스는 `site/privacy/index.html`이다. 세 위치를 같은 내용으로 관리한다.
 
-- 운영자: Jaeseokk (GitHub 표시명)
-- 지원 및 개인정보 문의 이메일: kakaokokoa9971@gmail.com
-- 시행일: 2026-10-21
-- 정책 URL: https://imjaeseokk.github.io/killer-snail/privacy/
+1.0.0+5는 홈의 `PRIVACY POLICY`에서 전체 방침을 네트워크·위치 권한 없이 표시한다.
+`Location & privacy`는 요약이고 `PRIVACY OPTIONS`는 UMP 광고 선택지다.
+방침에 지도 타일 지역 정보, 광고 preload, 로컬 저장과 제3자 정보의 삭제 범위를 반영했다.
 
-현재 버전은 앱 사용 중 위치 권한을 요청해 기기의 현재 위치를 얻습니다.
-대략적인 위치로도 사용할 수 있으나 정확도가 낮을 수 있습니다.
-마지막 사용자 위치, 달팽이 좌표/속도/업데이트 시각, 게임 시작 시각을 기기의 앱 전용 JSON에 저장합니다.
-재실행 시 저장된 사용자 위치를 기준으로 그동안의 달팽이 이동을 계산합니다.
-이 데이터는 앱을 종료해도 유지됩니다. 앱 데이터 삭제 또는 앱 제거로 삭제할 수 있습니다.
-Android에서는 클라우드 백업/기기 전송 제외 규칙을 적용합니다.
-iOS에서는 기기 백업 설정에 따라 앱 데이터가 포함될 수 있습니다.
-위치 이력이나 계정 정보를 별도로 저장하지 않고 당사 서버로 좌표를 전송하지 않습니다.
-백그라운드 위치 추적을 하지 않습니다. 기기 설정에서 위치 권한을 철회할 수 있습니다.
-위치를 허용하지 않으면 새 게임을 시작할 수 없고, 기존 게임은 마지막 저장 위치를 기준으로 동작합니다.
-위치 권한 철회만으로 기존 저장 데이터가 삭제되지는 않습니다.
-
-지도 타일은 OpenStreetMap에서 네트워크로 불러오며, 방어 기능에는 Google AdMob 보상형 광고를 사용합니다.
-Google Mobile Ads SDK는 광고 제공, 측정 및 부정 사용 방지를 위해 광고 식별자, IP 주소,
-앱/기기 정보 등 데이터를 처리할 수 있습니다. 앱에는 별도 분석 SDK나 계정 기능이 없습니다.
-기기 운영체제, Google AdMob, OpenStreetMap에는 각 제공자의 개인정보처리방침이 적용됩니다.
-
-앱은 Google User Messaging Platform(UMP)을 통해 지역과 적용 법률에 따라 필요한 광고 관련
-동의 선택지를 표시할 수 있습니다. 필요한 경우 앱의 `PRIVACY OPTIONS`에서 선택을 다시 열 수
-있습니다. 앱은 UMP가 광고 요청 가능 상태임을 확인한 뒤 광고 SDK를 초기화합니다.
-
-공개/출시 전: 실제 최종 바이너리·SDK 감사, 앱 안 처리방침과 공개 URL 내용 일치,
-Play Data safety 답변 일치, 공개 페이지가 로그인 없이 접속되는지 확인.
+브랜치의 HTML을 수정해도 공개 URL이 자동으로 갱신됐다고 단정하지 않는다. 배포 후
+https://imjaeseokk.github.io/killer-snail/privacy/ 의 실제 본문을 확인한다.

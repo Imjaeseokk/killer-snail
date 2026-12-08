@@ -23,11 +23,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.immortalsnail.immortal_snail"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 24
         targetSdk = 36
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -67,12 +66,17 @@ flutter {
 
 // Fail clearly instead of accidentally distributing a debug-signed release.
 tasks.configureEach {
-    if (name == "validateSigningRelease") {
+    // AGP's bundle path can reach signReleaseBundle without running the APK
+    // validation task. Guard both paths before its nullable signing fields run.
+    if (name in setOf("validateSigningRelease", "signReleaseBundle", "packageRelease")) {
         doFirst {
             require(signingFile.exists() &&
                 listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
                     .all { !signingProperties.getProperty(it).isNullOrBlank() }) {
                 "Release signing requires android/key.properties. See docs/PLAY_RELEASE.md."
+            }
+            require(rootProject.file(signingProperties.getProperty("storeFile")).isFile) {
+                "Release keystore was not found. Check the local storeFile path."
             }
         }
     }
