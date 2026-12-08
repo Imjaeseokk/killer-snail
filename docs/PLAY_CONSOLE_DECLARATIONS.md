@@ -1,8 +1,8 @@
 # Google Play Console 제출 답변표
 
-기준 빌드: Immortal Snail `1.0.0+4`  
-패키지명: `com.immortalsnail.immortal_snail`  
-작성 기준일: 2026-10-21
+기준 빌드: Immortal Snail `1.0.0+5`
+패키지명: `com.immortalsnail.immortal_snail`
+작성 기준일: 2026-12-05
 
 이 문서는 현재 소스와 포함 SDK를 기준으로 작성한 제출용 체크리스트다. Play Console의 문구와
 선택지 배열은 계정/지역에 따라 조금 다를 수 있으므로, 같은 의미의 선택지를 고른다.
@@ -14,7 +14,7 @@
 - 개인정보 문의 이메일: `kakaokokoa9971@gmail.com`
 - 개발자 웹사이트: `https://imjaeseokk.github.io/killer-snail/`
 - 개인정보처리방침: `https://imjaeseokk.github.io/killer-snail/privacy/`
-- 개인정보처리방침 시행일: `2026-10-21`
+- 개인정보처리방침 시행일: `2026-12-05`
 
 개인정보처리방침 URL은 로그인, 지역 제한, 다운로드가 없어야 하고 PDF나 수정 가능한 공유 문서가
 아니어야 한다. 공개용 정적 페이지는 `site/privacy/index.html`이다.
@@ -27,11 +27,15 @@
 - 원고: `docs/PRIVACY_POLICY_KO.md`
 - 게시 파일: `site/privacy/index.html`
 - 확인: 앱 이름, 운영자명, 이메일, 시행일을 실제 값으로 치환
-- 확인: 같은 링크를 앱 내부 `Location & privacy` 화면에서도 열 수 있게 다음 빌드에 연결
+- 확인: 홈의 `PRIVACY POLICY`에서 영어·한국어 전체 정책을 오프라인으로 읽을 수 있음.
+- 이번 브랜치의 `site/privacy/index.html`을 공개 사이트에 반영한 뒤 앱 본문과 일치하는지 확인. 소스 수정만으로 사이트가 게시됐다고 가정하지 않음.
 
-현재 앱에는 개인정보 안내문이 들어 있으나 공개 개인정보처리방침으로 연결되는 앱 내부 링크가
-없다. 다음 Android/iOS 빌드 전에 온라인 정책 링크를 앱에 연결하고, 실제 공개 URL에서 열리는지
-확인해야 최종 정책 요건을 충족한다.
+### 병합된 권한과 서비스
+
+Debug APK에서 광고 ID·AdServices, `FOREGROUND_SERVICE` 권한과 Geolocator의 location 유형
+서비스 선언을 확인했다. 앱은 단일 전경 위치 요청을 사용하고 위치 스트림이나 foreground
+notification 설정을 사용하지 않는다. 라이브러리 선언과 앱의 실제 서비스 실행을 구분하며,
+최종 release Manifest 및 Console에 나타나는 foreground service 질문을 확인한다.
 
 ### 로그인 세부정보 / 앱 액세스
 
@@ -131,10 +135,10 @@
 
 - 기본 언어 권장: 한국어(대한민국)
 - 앱 이름: `Immortal Snail`
-- 한국어 텍스트: `release/play/store-listing-ko.md`
-- 영어 텍스트: `release/play/store-listing-en.md`
-- 앱 아이콘: `release/play/store-icon-512.png`
-- 피처 그래픽: `release/play/feature-graphic-1024x500.png`
+- 한국어 텍스트: `docs/play/store/ko-KR/full-description.txt`
+- 영어 텍스트: `docs/play/store/en-US/full-description.txt`
+- 앱 아이콘: `docs/play/graphics/store-icon-512.png`
+- 피처 그래픽: `docs/play/graphics/feature-graphic-ko-1024x500.png`
 - 휴대전화 스크린샷: 실제 release 앱 화면 최소 2장 필요
 - 권장 캡처: 홈, 지도, Freeze 활성 상태, 보상형 방어 버튼
 

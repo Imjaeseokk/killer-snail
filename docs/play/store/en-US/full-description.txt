@@ -1,0 +1,26 @@
+Somewhere, a snail is moving toward you.
+
+Immortal Snail is a slow pursuit simulation based on your real-world location. Return to the app to see how far the snail has moved, calculated from elapsed time and your last saved position.
+
+A very slow pursuit
+Your snail first appears approximately 3,000–6,000 km away. Check the distance and estimated arrival time. The estimate assumes that you stay at your current location.
+
+See the pursuit on a map
+View your last known position and the snail's position. Location updates are requested while you use the app. The app does not track your location in the background.
+
+Choose a rewarded ad to use a defense
+After completing a rewarded ad and earning its reward, you can use:
+• Freeze: stop the snail for 10 minutes.
+• Knockback: push it back by 5–10% of the current distance.
+• Teleport: randomly change its position to 50–150% of the current distance. It may end up closer.
+If an ad is unavailable or no reward is earned, the defense is not applied.
+
+Before you play
+• The current app interface is in English.
+• No account or sign-in is required.
+• Foreground location permission is needed to start a new game and refresh your position.
+• Maps and ads need an internet connection.
+• Game progress is stored on your device and is lost when app data is cleared or the app is uninstalled.
+• Distances and maps are game information, not a measure of real-world danger or safety.
+
+Support: kakaokokoa9971@gmail.com

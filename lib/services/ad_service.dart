@@ -8,6 +8,7 @@ class AdService {
   Future<bool>? _initializing;
   bool _ready = false;
   bool _privacyOptionsRequired = false;
+  int _adGeneration = 0;
 
   bool get ready => _ready;
   bool get privacyOptionsRequired => _privacyOptionsRequired;
@@ -72,11 +73,24 @@ class AdService {
       if (!completed.isCompleted) completed.complete(false);
     }
     final shown = await completed.future;
+    // Cached or in-flight ads were requested under the previous choices.
+    // Recheck permission and reload them before showing another ad.
+    _adGeneration++;
+    for (final ad in _ads.values) {
+      ad.dispose();
+    }
+    _ads.clear();
+    _loading.clear();
+    _ready = false;
     try {
       _privacyOptionsRequired =
           await ConsentInformation.instance
               .getPrivacyOptionsRequirementStatus() ==
           PrivacyOptionsRequirementStatus.required;
+      if (await ConsentInformation.instance.canRequestAds()) {
+        await MobileAds.instance.initialize();
+        _ready = true;
+      }
     } catch (_) {}
     return shown;
   }
@@ -84,6 +98,7 @@ class AdService {
   Future<void> preload(String adUnitId) async {
     if (!_ready) return;
     if (_ads.containsKey(adUnitId) || !_loading.add(adUnitId)) return;
+    final generation = _adGeneration;
     final completed = Completer<void>();
     try {
       RewardedAd.load(
@@ -91,13 +106,18 @@ class AdService {
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
+            if (generation != _adGeneration || !_ready) {
+              ad.dispose();
+              if (!completed.isCompleted) completed.complete();
+              return;
+            }
             _ads[adUnitId]?.dispose();
             _ads[adUnitId] = ad;
             _loading.remove(adUnitId);
             if (!completed.isCompleted) completed.complete();
           },
           onAdFailedToLoad: (_) {
-            _loading.remove(adUnitId);
+            if (generation == _adGeneration) _loading.remove(adUnitId);
             if (!completed.isCompleted) completed.complete();
           },
         ),
@@ -135,6 +155,8 @@ class AdService {
   }
 
   void dispose() {
+    _adGeneration++;
+    _ready = false;
     for (final ad in _ads.values) {
       ad.dispose();
     }
