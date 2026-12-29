@@ -32,6 +32,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 지도에서 달팽이를 맥동하는 점으로 표시하고 사용자까지의 추적 경로를 점선으로 표시
+- 지도 최소 줌을 2로 제한해 과도한 축소 방지
+
 ### Planned
 
 - 거리 임계값 기반 Local Notification
