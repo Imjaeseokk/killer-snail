@@ -1,6 +1,6 @@
 # Android 릴리스 준비와 서명
 
-코드 버전 `1.0.0+5`, applicationId `com.immortalsnail.immortal_snail`.
+코드 버전 `1.0.2+9`, applicationId `com.jason.killersnail`.
 compileSdk와 targetSdk는 36, minSdk는 24다. 최신 실행 결과는 [프로젝트 상태](PROJECT_STATUS.md)를 따른다.
 
 ## 원래 업로드 키 연결
@@ -27,7 +27,7 @@ Debug APK는 개발·설치 검증용이며 Google 테스트 광고를 요청한
 
 AAB의 bundletool 유효성, JAR 서명과 인증서, 최종 병합 Manifest의 권한, 생성 APK의
 ZIP·ELF 정렬과 16 KB 페이지 크기 기기 호환을 확인한다. 단순 Dart 테스트 통과가 이 검증을
-대신하지 않는다. 이전 문서의 build4 검증 기록은 새 build5의 결과가 아니다.
+대신하지 않는다. 이전 build4 및 Play build8의 검증 기록은 새 build9의 결과가 아니다.
 
 ## 등록 자료와 운영 설정
 

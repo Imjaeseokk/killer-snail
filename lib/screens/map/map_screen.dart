@@ -9,7 +9,7 @@ import '../../models/geo_point.dart';
 import '../../services/game_controller.dart';
 import '../../utils/geo_utils.dart';
 
-class MapScreen extends StatefulWidget {
+class MapScreen extends StatelessWidget {
   const MapScreen({required this.game, this.mapLayerOverride, super.key});
   final GameController game;
 
@@ -17,10 +17,111 @@ class MapScreen extends StatefulWidget {
   final Widget? mapLayerOverride;
 
   @override
-  State<MapScreen> createState() => _MapScreenState();
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('THE PURSUIT MAP')),
+    body: PursuitMap(game: game, mapLayerOverride: mapLayerOverride),
+  );
 }
 
-class _MapScreenState extends State<MapScreen> {
+class PursuitMap extends StatefulWidget {
+  const PursuitMap({
+    required this.game,
+    this.compact = false,
+    this.mapLayerOverride,
+    super.key,
+  });
+
+  final GameController game;
+  final bool compact;
+
+  @visibleForTesting
+  final Widget? mapLayerOverride;
+
+  @override
+  State<PursuitMap> createState() => _PursuitMapState();
+}
+
+class PursuitMapPreview extends StatelessWidget {
+  const PursuitMapPreview({
+    required this.game,
+    required this.onTap,
+    this.mapLayerOverride,
+    super.key,
+  });
+
+  final GameController game;
+  final VoidCallback onTap;
+
+  @visibleForTesting
+  final Widget? mapLayerOverride;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Open pursuit map',
+    child: SizedBox(
+      width: double.infinity,
+      height: 190,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: PursuitMap(
+                  game: game,
+                  compact: true,
+                  mapLayerOverride: mapLayerOverride,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(onTap: onTap),
+              ),
+            ),
+            const Positioned(
+              right: 12,
+              top: 10,
+              child: _PreviewLabel('PURSUIT MAP ↗'),
+            ),
+            const Positioned(
+              left: 6,
+              bottom: 5,
+              child: _PreviewLabel(
+                '© OpenMapTiles · © OpenStreetMap · OpenFreeMap',
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _PreviewLabel extends StatelessWidget {
+  const _PreviewLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0xDD111414),
+      borderRadius: BorderRadius.circular(5),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+      child: Text(
+        text,
+        style: const TextStyle(color: Colors.white, fontSize: 10),
+      ),
+    ),
+  );
+}
+
+class _PursuitMapState extends State<PursuitMap> {
   static const double _minZoom = 2;
   static const _styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
   Timer? _ticker;
@@ -31,9 +132,11 @@ class _MapScreenState extends State<MapScreen> {
   void initState() {
     super.initState();
     if (widget.mapLayerOverride == null) _loadStyle();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
+    if (!widget.compact) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
   }
 
   Future<void> _loadStyle() async {
@@ -42,9 +145,7 @@ class _MapScreenState extends State<MapScreen> {
       final style = await const vt.StyleReader(
         uri: _styleUrl,
         language: 'en',
-        headers: {
-          'User-Agent': 'ImmortalSnail/1.0 (com.jason.killersnail)',
-        },
+        headers: {'User-Agent': 'ImmortalSnail/1.0 (com.jason.killersnail)'},
       ).read();
       if (!mounted) {
         style.dispose();
@@ -67,7 +168,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     final current = widget.game.current;
     if (current == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Center(child: CircularProgressIndicator());
     }
     final user = current.user.lastPosition;
     final snail = current.snail.position;
@@ -76,63 +177,61 @@ class _MapScreenState extends State<MapScreen> {
     final bounds = LatLngBounds(userLatLng, snailLatLng);
     final frozen = widget.game.isFrozen;
     if (widget.mapLayerOverride == null && _style == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('THE PURSUIT MAP')),
-        body: Center(
-          child: _styleFailed
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Map unavailable.'),
-                    TextButton(
-                      onPressed: _loadStyle,
-                      child: const Text('RETRY'),
-                    ),
-                  ],
-                )
-              : const CircularProgressIndicator(),
-        ),
+      return Center(
+        child: _styleFailed
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Map unavailable.'),
+                  TextButton(onPressed: _loadStyle, child: const Text('RETRY')),
+                ],
+              )
+            : widget.compact
+            ? const Text('Loading map…')
+            : const CircularProgressIndicator(),
       );
     }
-    return Scaffold(
-      appBar: AppBar(title: const Text('THE PURSUIT MAP')),
-      body: FlutterMap(
-        options: MapOptions(
-          initialCameraFit: CameraFit.bounds(
-            bounds: bounds,
-            padding: const EdgeInsets.all(56),
-          ),
-          minZoom: _minZoom,
-          maxZoom: 18,
+    return FlutterMap(
+      options: MapOptions(
+        initialCameraFit: CameraFit.bounds(
+          bounds: bounds,
+          padding: EdgeInsets.all(widget.compact ? 40 : 56),
         ),
-        children: [
-          if (widget.mapLayerOverride case final layer?)
-            layer
-          else
-            vt.VectorTileLayer(
-              theme: _style!.theme,
-              tileProviders: _style!.providers,
-              rasterSources: _style!.rasterSources,
-              sprites: _style!.sprites,
-              glyphs: _style!.glyphs,
-            ),
-          PolylineLayer(polylines: _pursuitRoute(snail, user)),
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: userLatLng,
-                width: 52,
-                height: 52,
-                child: const _PixelMapMarker(kind: _MarkerKind.user),
-              ),
-              Marker(
-                point: snailLatLng,
-                width: 52,
-                height: 52,
-                child: _SnailMapMarker(frozen: frozen),
-              ),
-            ],
+        minZoom: widget.compact ? 0 : _minZoom,
+        maxZoom: 18,
+        interactionOptions: InteractionOptions(
+          flags: widget.compact ? InteractiveFlag.none : InteractiveFlag.all,
+        ),
+      ),
+      children: [
+        if (widget.mapLayerOverride case final layer?)
+          layer
+        else
+          vt.VectorTileLayer(
+            theme: _style!.theme,
+            tileProviders: _style!.providers,
+            rasterSources: _style!.rasterSources,
+            sprites: _style!.sprites,
+            glyphs: _style!.glyphs,
           ),
+        PolylineLayer(polylines: _pursuitRoute(snail, user)),
+        MarkerLayer(
+          markers: [
+            Marker(
+              point: userLatLng,
+              width: 52,
+              height: 52,
+              child: const _PixelMapMarker(kind: _MarkerKind.user),
+            ),
+            Marker(
+              point: snailLatLng,
+              width: 52,
+              height: 52,
+              child: _SnailMapMarker(frozen: frozen, animate: !widget.compact),
+            ),
+          ],
+        ),
+        if (!widget.compact)
           RichAttributionWidget(
             attributions: [
               TextSourceAttribution(
@@ -140,8 +239,7 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ],
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -188,9 +286,10 @@ List<Polyline> _pursuitRoute(GeoPoint snail, GeoPoint user) {
 }
 
 class _SnailMapMarker extends StatefulWidget {
-  const _SnailMapMarker({required this.frozen});
+  const _SnailMapMarker({required this.frozen, required this.animate});
 
   final bool frozen;
+  final bool animate;
 
   @override
   State<_SnailMapMarker> createState() => _SnailMapMarkerState();
@@ -206,14 +305,17 @@ class _SnailMapMarkerState extends State<_SnailMapMarker>
   @override
   void initState() {
     super.initState();
-    if (!widget.frozen) _pulse.repeat();
+    if (!widget.frozen && widget.animate) _pulse.repeat();
   }
 
   @override
   void didUpdateWidget(covariant _SnailMapMarker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.frozen == widget.frozen) return;
-    if (widget.frozen) {
+    if (oldWidget.frozen == widget.frozen &&
+        oldWidget.animate == widget.animate) {
+      return;
+    }
+    if (widget.frozen || !widget.animate) {
       _pulse.stop();
       _pulse.value = 0;
     } else {

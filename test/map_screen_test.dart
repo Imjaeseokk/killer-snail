@@ -14,6 +14,44 @@ import 'package:immortal_snail/services/game_controller.dart';
 import 'game_persistence_test.dart' show MemoryStorage;
 
 void main() {
+  testWidgets('compact map previews both positions and opens full map', (
+    tester,
+  ) async {
+    final game = GameController(
+      SnailRepository(MemoryStorage()),
+      clock: () => DateTime.utc(2026, 12, 30),
+      random: Random(42),
+    );
+    await game.restore();
+    await game.target(GeoPoint(37.5, 127));
+    var opened = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PursuitMapPreview(
+            game: game,
+            mapLayerOverride: const SizedBox(),
+            onTap: () => opened = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('SNAIL approaching'), findsOneWidget);
+    expect(find.bySemanticsLabel('YOU'), findsOneWidget);
+    expect(find.byType(PolylineLayer), findsOneWidget);
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    expect(map.options.minZoom, 0);
+    expect(map.options.interactionOptions.flags, InteractiveFlag.none);
+    await tester.tap(find.byType(PursuitMapPreview));
+    expect(opened, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    game.dispose();
+  });
+
   testWidgets('map shows pixel markers and limits zooming out', (tester) async {
     final game = GameController(
       SnailRepository(MemoryStorage()),

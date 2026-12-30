@@ -210,27 +210,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 24),
                 ListenableBuilder(
-                  listenable: controller,
-                  builder: (context, _) =>
-                      LocationPanel(controller: controller),
+                  listenable: game,
+                  builder: (context, _) => game.current == null
+                      ? const SizedBox(
+                          height: 190,
+                          child: Center(
+                            child: Text('Map appears after location is ready.'),
+                          ),
+                        )
+                      : PursuitMapPreview(
+                          game: game,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => MapScreen(game: game),
+                            ),
+                          ),
+                        ),
                 ),
                 const SizedBox(height: 24),
                 ListenableBuilder(
-                  listenable: game,
-                  builder: (context, _) => SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: OutlinedButton(
-                      onPressed: game.current == null
-                          ? null
-                          : () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => MapScreen(game: game),
-                              ),
-                            ),
-                      child: const Text(AppCopy.viewMap),
-                    ),
-                  ),
+                  listenable: controller,
+                  builder: (context, _) =>
+                      LocationPanel(controller: controller),
                 ),
                 const SizedBox(height: 24),
                 ListenableBuilder(

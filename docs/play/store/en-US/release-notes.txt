@@ -1,3 +1,1 @@
-Start your slow pursuit with the immortal snail.
-Check distance, estimated arrival and the pursuit map. Progress is saved on your device.
-Use rewarded ads to activate Freeze, Knockback and Teleport.
+Map place names appear in English where available. Pixel-art markers show you and the snail along a dotted pursuit route. A new mini map on the home screen opens the full map with a tap. Zoom-out limits keep the chase in view.
