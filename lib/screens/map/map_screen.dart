@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:latlong2/latlong.dart';
 
-import '../../app/theme.dart';
 import '../../models/geo_point.dart';
 import '../../services/game_controller.dart';
 import '../../utils/geo_utils.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({required this.game, super.key});
+  const MapScreen({required this.game, this.mapLayerOverride, super.key});
   final GameController game;
+
+  @visibleForTesting
+  final Widget? mapLayerOverride;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -19,19 +22,44 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   static const double _minZoom = 2;
+  static const _styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
   Timer? _ticker;
+  vt.Style? _style;
+  bool _styleFailed = false;
 
   @override
   void initState() {
     super.initState();
+    if (widget.mapLayerOverride == null) _loadStyle();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
   }
 
+  Future<void> _loadStyle() async {
+    setState(() => _styleFailed = false);
+    try {
+      final style = await const vt.StyleReader(
+        uri: _styleUrl,
+        language: 'en',
+        headers: {
+          'User-Agent': 'ImmortalSnail/1.0 (com.immortalsnail.immortal_snail)',
+        },
+      ).read();
+      if (!mounted) {
+        style.dispose();
+        return;
+      }
+      setState(() => _style = style);
+    } catch (_) {
+      if (mounted) setState(() => _styleFailed = true);
+    }
+  }
+
   @override
   void dispose() {
     _ticker?.cancel();
+    _style?.dispose();
     super.dispose();
   }
 
@@ -47,6 +75,25 @@ class _MapScreenState extends State<MapScreen> {
     final snailLatLng = LatLng(snail.latitude, snail.longitude);
     final bounds = LatLngBounds(userLatLng, snailLatLng);
     final frozen = widget.game.isFrozen;
+    if (widget.mapLayerOverride == null && _style == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('THE PURSUIT MAP')),
+        body: Center(
+          child: _styleFailed
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Map unavailable.'),
+                    TextButton(
+                      onPressed: _loadStyle,
+                      child: const Text('RETRY'),
+                    ),
+                  ],
+                )
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('THE PURSUIT MAP')),
       body: FlutterMap(
@@ -59,30 +106,38 @@ class _MapScreenState extends State<MapScreen> {
           maxZoom: 18,
         ),
         children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.immortalsnail.immortal_snail',
-          ),
+          if (widget.mapLayerOverride case final layer?)
+            layer
+          else
+            vt.VectorTileLayer(
+              theme: _style!.theme,
+              tileProviders: _style!.providers,
+              rasterSources: _style!.rasterSources,
+              sprites: _style!.sprites,
+              glyphs: _style!.glyphs,
+            ),
           PolylineLayer(polylines: _pursuitRoute(snail, user)),
           MarkerLayer(
             markers: [
               Marker(
                 point: userLatLng,
-                width: 92,
-                height: 56,
-                child: const _MapMarker(icon: '📍', label: 'YOU'),
+                width: 52,
+                height: 52,
+                child: const _PixelMapMarker(kind: _MarkerKind.user),
               ),
               Marker(
                 point: snailLatLng,
-                width: 92,
-                height: 56,
+                width: 52,
+                height: 52,
                 child: _SnailMapMarker(frozen: frozen),
               ),
             ],
           ),
           RichAttributionWidget(
             attributions: [
-              TextSourceAttribution('© OpenStreetMap contributors'),
+              TextSourceAttribution(
+                '© OpenMapTiles © OpenStreetMap contributors · OpenFreeMap',
+              ),
             ],
           ),
         ],
@@ -174,91 +229,118 @@ class _SnailMapMarkerState extends State<_SnailMapMarker>
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.frozen
-        ? const Color(0xFF8ED9EA)
-        : const Color(0xFFFF789A);
-    return Semantics(
-      label: widget.frozen ? 'SNAIL frozen' : 'SNAIL approaching',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.outline),
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          widget.frozen ? 0 : (_pulse.value * 3).floorToDouble(),
+          0,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 30,
-              height: 30,
-              child: AnimatedBuilder(
-                animation: _pulse,
-                builder: (context, _) => Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (!widget.frozen)
-                      Container(
-                        width: 12 + _pulse.value * 18,
-                        height: 12 + _pulse.value * 18,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: color.withValues(
-                              alpha: (1 - _pulse.value) * 0.7,
-                            ),
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: color,
-                        border: Border.all(color: AppColors.background),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const Text(
-              'SNAIL',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
+        child: child,
       ),
+      child: _PixelMapMarker(kind: _MarkerKind.snail, frozen: widget.frozen),
     );
   }
 }
 
-class _MapMarker extends StatelessWidget {
-  const _MapMarker({required this.icon, required this.label});
-  final String icon;
-  final String label;
+enum _MarkerKind { user, snail }
+
+class _PixelMapMarker extends StatelessWidget {
+  const _PixelMapMarker({required this.kind, this.frozen = false});
+
+  final _MarkerKind kind;
+  final bool frozen;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: 0.92),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.outline),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 18)),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-          ),
-        ],
+  Widget build(BuildContext context) => Semantics(
+    label: kind == _MarkerKind.user
+        ? 'YOU'
+        : frozen
+        ? 'SNAIL frozen'
+        : 'SNAIL approaching',
+    image: true,
+    child: ExcludeSemantics(
+      child: Center(
+        child: CustomPaint(
+          size: const Size(48, 48),
+          painter: _PixelMarkerPainter(kind: kind, frozen: frozen),
+        ),
       ),
     ),
   );
+}
+
+class _PixelMarkerPainter extends CustomPainter {
+  const _PixelMarkerPainter({required this.kind, required this.frozen});
+
+  final _MarkerKind kind;
+  final bool frozen;
+
+  static const _snail = [
+    '................',
+    '..........kk....',
+    '.........kppk.k.',
+    '.........kppkkp.',
+    '.........kppppk.',
+    '....kkkkkkppppk.',
+    '...ksssssskpppk.',
+    '..ksswwsssskppk.',
+    '..kswsswssskppk.',
+    '..ksswwsssskppk.',
+    '..ksssssssskppk.',
+    '...kkkkkkkkpppk.',
+    '..kpppppppppppk.',
+    '.kppppppppppppk.',
+    'kppppppppppppppk',
+    '.kkkkkkkkkkkkkk.',
+  ];
+
+  static const _user = [
+    '................',
+    '.....kkkkkk.....',
+    '....khhhhhhk....',
+    '....khhhhhhk....',
+    '....khffffhk....',
+    '....kffkkffk....',
+    '.....kffffk.....',
+    '......kkkk......',
+    '....kkbbbbkk....',
+    '...kbbbbbbbbk...',
+    '...kbbbbbbbbk...',
+    '...kbbbbbbbbk...',
+    '....kbbbbbbk....',
+    '.....klllk......',
+    '.....kl.kl......',
+    '.....kk.kk......',
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pixels = kind == _MarkerKind.snail ? _snail : _user;
+    final pixelSize = size.width / 16;
+    final palette = <String, Color>{
+      'k': const Color(0xFF20252A),
+      'p': frozen ? const Color(0xFF8ED9EA) : const Color(0xFFFF91AF),
+      's': frozen ? const Color(0xFF528B9F) : const Color(0xFF7A3E28),
+      'w': const Color(0xFFFFE6C7),
+      'h': const Color(0xFF3E2925),
+      'f': const Color(0xFFFFC9A6),
+      'b': const Color(0xFF6BC5F1),
+      'l': const Color(0xFF344F82),
+    };
+    for (var y = 0; y < pixels.length; y++) {
+      for (var x = 0; x < pixels[y].length; x++) {
+        final color = palette[pixels[y][x]];
+        if (color == null) continue;
+        canvas.drawRect(
+          Rect.fromLTWH(x * pixelSize, y * pixelSize, pixelSize, pixelSize),
+          Paint()..color = color,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PixelMarkerPainter oldDelegate) =>
+      oldDelegate.kind != kind || oldDelegate.frozen != frozen;
 }
