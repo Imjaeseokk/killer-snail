@@ -8,8 +8,10 @@ compileSdk와 targetSdk는 36, minSdk는 24다. 최신 실행 결과는 [프로�
 `android/key.properties.example`을 참고해 `android/key.properties`를 로컬에서 준비한다.
 원래 keystore의 안전한 경로, alias, 비밀번호를 연결한다. 키·비밀번호를 Git, PR 본문,
 공개 자료나 채팅에 붙여 넣지 않는다. 기존 Play 앱의 업로드 인증서 지문과 비교한다.
-키가 없으면 새 키를 임의 생성해 기존 앱용이라고 부르지 말고 원래 보관 경로 또는
-Play의 업로드 키 재설정 가능 여부를 계정에서 확인한다.
+기존 키를 이 작업 환경에서 찾지 못해 2026-12-31에 앱 전용 새 업로드 키와 서명 AAB를
+저장소 밖에 준비했다. 새 키는 Play에 아직 등록되지 않았다. Play Console의
+`앱 서명 → 업로드 키 → 재설정 요청`에서 새 인증서를 제출하고 승인받기 전에는
+이 AAB를 업로드하지 않는다. 원래 키가 확인되면 Play 인증서 지문과 먼저 대조한다.
 
 ## 검증과 빌드
 
@@ -22,7 +24,8 @@ flutter build appbundle --release
 ```
 
 Debug APK는 개발·설치 검증용이며 Google 테스트 광고를 요청한다. Play에 제출할 파일은
-원래 업로드 키로 서명한 release AAB다. 실제 광고로 개발 테스트하지 않는다.
+Play에 현재 등록된 업로드 키, 또는 재설정 승인 후 새 키로 서명한 release AAB다.
+실제 광고로 개발 테스트하지 않는다.
 서명 설정이 없으면 release 빌드가 명확히 실패하며 debug 키로 대체하지 않는다.
 
 AAB의 bundletool 유효성, JAR 서명과 인증서, 최종 병합 Manifest의 권한, 생성 APK의
