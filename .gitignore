@@ -66,5 +66,8 @@ app.*.map.json
 # Local app preview may contain device/test-state details.
 /immortal_snail_preview.png
 
+# Project-local Flutter SDK (developer machine only).
+/.tooling/
+
 # Widget Preview related
 .widget_preview/

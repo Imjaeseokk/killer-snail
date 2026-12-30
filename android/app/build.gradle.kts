@@ -13,7 +13,7 @@ if (signingFile.exists()) {
 }
 
 android {
-    namespace = "com.immortalsnail.immortal_snail"
+    namespace = "com.jason.killersnail"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.immortalsnail.immortal_snail"
+        applicationId = "com.jason.killersnail"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24
@@ -50,6 +50,7 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

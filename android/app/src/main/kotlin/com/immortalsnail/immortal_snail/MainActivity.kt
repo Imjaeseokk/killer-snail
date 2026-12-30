@@ -1,4 +1,4 @@
-package com.immortalsnail.immortal_snail
+package com.jason.killersnail
 
 import io.flutter.embedding.android.FlutterActivity
 

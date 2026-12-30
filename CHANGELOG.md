@@ -3,6 +3,17 @@
 이 프로젝트의 사용자 영향 변경 사항을 기록한다. 형식은 Keep a Changelog 관례를 따르고,
 앱 버전은 Semantic Versioning과 Android `versionCode`를 함께 사용한다.
 
+## [1.0.1+8] - 2026-12-30
+
+### Fixed
+
+- Android release 앱 시작 시 WorkManager의 Room 데이터베이스 구현이 제거되어 종료되던 문제 수정
+
+### Changed
+
+- Play Console 등록 패키지명 `com.jason.killersnail` 적용
+- Android Gradle Plugin 9.1.1 적용 및 지도 타일 User-Agent 패키지명 갱신
+
 ## [1.0.0+5] - 2026-12-05
 
 ### Added
