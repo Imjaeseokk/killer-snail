@@ -14,9 +14,7 @@ import 'package:immortal_snail/services/game_controller.dart';
 import 'game_persistence_test.dart' show MemoryStorage;
 
 void main() {
-  testWidgets('map shows an approaching dot and limits zooming out', (
-    tester,
-  ) async {
+  testWidgets('map shows pixel markers and limits zooming out', (tester) async {
     final game = GameController(
       SnailRepository(MemoryStorage()),
       clock: () => DateTime.utc(2026, 12, 29),
@@ -25,7 +23,11 @@ void main() {
     await game.restore();
     await game.target(GeoPoint(37.5, 127));
 
-    await tester.pumpWidget(MaterialApp(home: MapScreen(game: game)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MapScreen(game: game, mapLayerOverride: const SizedBox()),
+      ),
+    );
     await tester.pump();
 
     final mapContext = tester.element(find.byType(MarkerLayer));
@@ -33,7 +35,9 @@ void main() {
     MapController.of(mapContext).move(camera.center, 0);
     await tester.pump();
     expect(MapCamera.of(tester.element(find.byType(MarkerLayer))).zoom, 2);
-    expect(find.text('SNAIL'), findsOneWidget);
+    expect(find.bySemanticsLabel('SNAIL approaching'), findsOneWidget);
+    expect(find.bySemanticsLabel('YOU'), findsOneWidget);
+    expect(find.text('SNAIL'), findsNothing);
     expect(find.text('🐌'), findsNothing);
     final route = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
     expect(route.polylines, isNotEmpty);
@@ -61,7 +65,11 @@ void main() {
             user: UserState(lastPosition: GeoPoint(0, -175)),
             startedAt: now,
           );
-    await tester.pumpWidget(MaterialApp(home: MapScreen(game: game)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MapScreen(game: game, mapLayerOverride: const SizedBox()),
+      ),
+    );
     await tester.pump();
 
     final lines = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
