@@ -1,15 +1,15 @@
 # Immortal Snail 출시 준비 상태
 
-확인일: 2026-12-30. 이 문서는 `codex/build8-map-preview-20261230` 작업 브랜치의 상태다.
+확인일: 2026-12-31. 이 문서는 `codex/build8-map-preview-20261230` 작업 브랜치의 상태다.
 
 ## Google Play와 소스
 
 - Google Play 프로덕션 앱: `com.jason.killersnail`, `1.0.1` (versionCode 8). 2026-12-24 전체 출시 확인.
 - GitHub `main`: `1.0.1+8`, 같은 applicationId. 2026-12-30 커밋 `07e0f9d`에서 Android release 시작 문제를 수정.
-- 이 작업 브랜치: `1.0.2+9`, 같은 applicationId. 지도 변경과 메인 화면 지도 미리보기를 적용했으며 Play에는 아직 업로드하지 않았다.
-- Play Console에는 지도 업데이트 출시 노트만 임시저장됐다. AAB 제출·심사·출시는 완료되지 않았다.
-- 2026-12-31에 새 업로드 키를 저장소 밖에 준비하고 build9 release AAB를 생성했다. 이 키는 Play의 현재 업로드 키와 아직 교체되지 않았다. 현재 AAB를 Console에 올리기 전에 계정에서 업로드 키 재설정 요청과 승인이 필요하다.
-- 이후 사용자가 `~/.config/immortal-snail/upload-keystore.jks`를 제공했다. JKS 공개 인증서와 alias `upload`를 확인했지만 비밀번호와 Play 업로드 인증서 일치 여부는 아직 확인하지 못했다. 기존 키로 확인되면 새 키 재설정 없이 해당 키로 다시 빌드한다. 새 키의 서명 설정은 활성 빌드 설정에서 분리했다.
+- 이 작업 브랜치: `1.0.2+9`, 같은 applicationId. 지도 변경과 메인 화면 지도 미리보기를 적용했다.
+- 사용자가 제공한 기존 업로드 키와 비공개 `key.properties`로 release AAB를 서명했다. 로컬 서명 인증서 SHA-256은 `F0:B3:66:EE:2A:B1:02:50:16:D6:A8:E6:78:B4:97:F2:1C:FA:7C:DD:15:7E:6D:E0:60:DD:52:0F:59:D1:2B:CB`이다. Play Console이 build9 AAB를 수락했으므로 업로드 키 재설정은 필요하지 않았다.
+- Play Console 프로덕션에 build9 `1.0.2` AAB를 업로드하고 영어·한국어 출시 노트를 저장했다. 게시 개요에서 검토 제출을 확정했으며 `검토 중인 변경사항`으로 표시된다. 빠른 자동 검사 완료와 Google 심사가 남아 있다. 관리형 게시가 켜져 있어 승인 후 실제 게시에는 별도 작업이 필요하다.
+- 기존 키가 없을 때 준비했던 새 키와 새 키로 서명한 AAB는 Play에 등록하거나 업로드하지 않았다.
 - AdMob의 Play 연결 앱 `ca-app-pub-8730645550251210~4875275196`에 보상형 광고 단위 3개를 만들고 이 브랜치의 Android ID를 연결했다. AdMob 목록은 `준비됨`/`광고 게재 사용 설정됨`을 표시하며 `app-ads.txt`는 승인됨. 이전 앱 ID `~3714005911`의 단위는 build8에서 사용 중이므로 유지한다.
 
 ## 이번 변경
@@ -26,10 +26,10 @@
 | 정적 분석 | `flutter analyze` 문제 없음 |
 | 자동 테스트 | 42개 통과 |
 | Android 디버그 APK | 빌드 성공, package `com.jason.killersnail`, versionCode 9, versionName 1.0.2 |
-| Release AAB | 생성 및 JAR 서명 검증. 새 키로 서명했으나 Play 업로드 키 재설정 전이므로 제출 불가 |
+| Release AAB | 기존 키로 생성 및 JAR 서명 검증, Play Console 업로드 수락 |
 | 실제 기기·Play 내부 테스트 | 미검증 |
 
-디버그 APK는 개발용 서명으로 생성됐으므로 Play 업데이트 파일이 아니다. 새 release AAB의 병합 Manifest에서 package `com.jason.killersnail`, versionCode 9, versionName 1.0.2, Play 연결 AdMob 앱 ID를 확인했다. AAB 서명 인증서는 로컬 새 업로드 키 인증서와 일치한다. Play에 제출하기 전에 업로드 키 재설정을 승인받고 AAB·생성 APK의 16 KB 호환을 추가 검증해야 한다. 지도와 광고, 위치 권한은 실제 Android 기기와 Play 내부 테스트에서 확인해야 한다.
+디버그 APK는 개발용 서명으로 생성됐으므로 Play 업데이트 파일이 아니다. release AAB의 병합 Manifest에서 package `com.jason.killersnail`, versionCode 9, versionName 1.0.2, Play 연결 AdMob 앱 ID를 확인했다. AAB 서명 인증서는 사용자가 제공한 기존 업로드 키와 일치하며 Play Console이 AAB를 수락했다. 지도와 광고, 위치 권한의 실제 Android 기기 검증은 남아 있다.
 
 AdMob ID 변경 후 정적 분석과 42개 테스트를 다시 통과했다. 디버그 APK도 다시 빌드해 최종 AndroidManifest의 앱 ID `~4875275196`, package, versionCode 9를 확인했다. 디버그 빌드는 테스트 광고 단위를 사용하므로 새 운영 보상형 단위의 실제 게재 검증은 릴리스에서 해야 한다.
 

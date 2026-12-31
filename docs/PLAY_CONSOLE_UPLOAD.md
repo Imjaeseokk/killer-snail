@@ -1,6 +1,6 @@
 # Google Play 업로드 절차
 
-대상 코드: `1.0.2+9`, `com.jason.killersnail`. Play 프로덕션에는 build8이 출시됐으며, build9는 아직 업로드되지 않았다.
+대상 코드: `1.0.2+9`, `com.jason.killersnail`. Play 프로덕션의 현재 공개 버전은 build8이고, build9는 2026-12-31에 심사 제출했다. 관리형 게시가 켜져 있으므로 승인 후 게시 상태를 확인해야 한다.
 
 1. 현재 Play 앱의 패키지와 최고 versionCode를 다시 확인한다. 확인된 프로덕션은 build8이므로 9 이상을 사용한다.
 2. 원래 업로드 키를 안전한 로컬 경로에서 `android/key.properties`로 연결한다. 키를 Git이나 채팅에 공개하지 않는다. 새 키로 기존 업로드 키를 임의 교체하지 않는다.

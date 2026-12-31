@@ -8,11 +8,9 @@ compileSdk와 targetSdk는 36, minSdk는 24다. 최신 실행 결과는 [프로�
 `android/key.properties.example`을 참고해 `android/key.properties`를 로컬에서 준비한다.
 원래 keystore의 안전한 경로, alias, 비밀번호를 연결한다. 키·비밀번호를 Git, PR 본문,
 공개 자료나 채팅에 붙여 넣지 않는다. 기존 Play 앱의 업로드 인증서 지문과 비교한다.
-기존 키를 처음에는 찾지 못해 2026-12-31에 앱 전용 새 업로드 키와 서명 AAB를
-저장소 밖에 준비했다. 이후 사용자가 `~/.config/immortal-snail/upload-keystore.jks`를
-제공했다. 비밀번호와 Play 업로드 인증서 일치 여부를 확인한 후 기존 키라면 그 키로
-다시 빌드한다. 준비했던 새 키는 Play에 등록되지 않았으므로 새 키로 서명한 AAB는
-업로드하지 않는다. 기존 키가 맞지 않거나 사용할 수 없는 경우에만 업로드 키 재설정을 검토한다.
+사용자가 제공한 `~/.config/immortal-snail/upload-keystore.jks`와 비공개 설정으로
+build9 AAB를 서명했다. 2026-12-31 Play Console 업로드가 수락됐다. 기존 키를 처음에는
+찾지 못해 준비했던 새 키는 Play에 등록하지 않았고 새 키로 서명한 AAB도 업로드하지 않았다.
 
 ## 검증과 빌드
 
@@ -25,7 +23,7 @@ flutter build appbundle --release
 ```
 
 Debug APK는 개발·설치 검증용이며 Google 테스트 광고를 요청한다. Play에 제출할 파일은
-Play에 현재 등록된 업로드 키, 또는 재설정 승인 후 새 키로 서명한 release AAB다.
+Play에 현재 등록된 업로드 키로 서명한 release AAB다.
 실제 광고로 개발 테스트하지 않는다.
 서명 설정이 없으면 release 빌드가 명확히 실패하며 debug 키로 대체하지 않는다.
 
